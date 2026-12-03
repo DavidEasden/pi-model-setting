@@ -13,7 +13,7 @@ export interface SettingsData {
 	version: 1;
 	models: Record<string, ModelSettings>;
 }
-export const ENTRY_TYPE = "pi-openai-setting";
+export const ENTRY_TYPE = "pi-model-setting";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);

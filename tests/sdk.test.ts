@@ -54,7 +54,7 @@ async function setup(t: TestContext, options: { settingsPath?: string; settings?
 	};
 	register();
 	let api: ExtensionAPI;
-	const path = options.settingsPath ?? join(dir, "pi-openai-setting.json");
+	const path = options.settingsPath ?? join(dir, "pi-model-setting.json");
 	const extension = createSettingsExtension({ settingsPath: path });
 	const loader = new DefaultResourceLoader({
 		cwd: dir, agentDir: dir, noExtensions: true, noSkills: true, noPromptTemplates: true,

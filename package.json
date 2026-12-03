@@ -1,5 +1,5 @@
 {
-  "name": "pi-openai-setting",
+  "name": "pi-model-setting",
   "version": "0.1.0",
   "description": "为 Pi 提供按模型保存的服务档位和上下文长度设置",
   "type": "module",

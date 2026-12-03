@@ -11,7 +11,7 @@ import {
 
 export function createSettingsExtension(options: { settingsPath?: string } = {}) {
 	return (pi: ExtensionAPI): void => {
-		const store = new SettingsStore(options.settingsPath ?? join(getAgentDir(), "pi-openai-setting.json"));
+		const store = new SettingsStore(options.settingsPath ?? join(getAgentDir(), "pi-model-setting.json"));
 		const override = new ContextWindowOverride();
 		let defaults = emptySettings();
 		let session = emptySettings();

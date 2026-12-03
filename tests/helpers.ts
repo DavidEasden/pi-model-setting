@@ -7,7 +7,7 @@ import type { ExtensionUIContext, Theme } from "@earendil-works/pi-coding-agent"
 import { KeybindingsManager, TUI_KEYBINDINGS, type Component } from "@earendil-works/pi-tui";
 
 export function temporary(t: TestContext): string {
-	const dir = mkdtempSync(join(tmpdir(), "pi-openai-setting-"));
+	const dir = mkdtempSync(join(tmpdir(), "pi-model-setting-"));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	return dir;
 }

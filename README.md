@@ -1,53 +1,53 @@
 # pi-model-setting
 
-面向 **Pi 1.7.0** 的独立扩展，不修改 Pi 源码、`models.json` 或认证配置。
+A standalone extension for **Pi 1.7.0**. It does not modify Pi's source code, `models.json`, or authentication configuration.
 
-- `/service_tier`：为 `provider === "openai"` 的模型选择 `default`、`fast`、`ultrafast`。
-- `/context_window`：为任意 provider 的当前物理聊天模型设置上下文长度。
-- 所有命令描述、选择器、操作结果与错误信息使用英文。
-- 按 `provider/modelId` 分别保存，互不串用。
+- `/service_tier`: choose `default`, `fast`, or `ultrafast` for models where `provider === "openai"`.
+- `/context_window`: set the context window of the current physical chat model for any provider.
+- All command descriptions, selectors, results, and error messages are in English.
+- Settings are stored per `provider/modelId` and never shared between models.
 
-## 使用
+## Usage
 
-在本项目目录临时加载，不改变已安装的扩展列表：
+Load the extension temporarily from this project directory, without touching the installed extension list:
 
 ```bash
 pi -e ./index.ts
 ```
 
-需要长期使用时，在本项目目录运行：
+For long-term use, run this in the project directory:
 
 ```bash
 pi install .
 ```
 
-随后重启 Pi，或在已有会话执行 `/reload`。本地包直接从当前目录加载；不要同时重复添加 `index.ts` 与整个包。
+Then restart Pi, or run `/reload` in an existing session. Local packages load directly from the current directory; do not add both `index.ts` and the whole package at the same time.
 
-插件本身没有额外运行时依赖，不需要构建。Pi 提供所需的 `@earendil-works/*` 模块。开发测试使用 Node.js 22.19 或更新版本。
+The extension has no extra runtime dependencies and needs no build step. Pi provides the required `@earendil-works/*` modules. Development and testing require Node.js 22.19 or newer.
 
-## 命令与交互
+## Commands and interaction
 
-直接输入命令即可打开带搜索框的列表：
+Type a command on its own to open a searchable list:
 
 ```text
 /service_tier
 /context_window
 ```
 
-| 命令 | 选项 |
+| Command | Options |
 | --- | --- |
-| `/service_tier` | `default`、`fast`、`ultrafast` |
-| `/context_window` | `Model default`、`512k`、`1m`、`Custom…` |
+| `/service_tier` | `default`, `fast`, `ultrafast` |
+| `/context_window` | `Model default`, `512k`, `1m`, `Custom…` |
 
-- 方向键移动，输入文字过滤；当前值显示 `✓`。
-- **Enter**：应用到当前会话，并在会话分支中保存选择。
-- **Ctrl+S**：应用，同时保存为当前模型在新会话中的默认值。
-- **Esc**：取消，不提交选择。
-- 已保存的默认值显示 `Saved default`。
-- `Custom…` 接受整数及 `k` / `m` 后缀；在该项按 Ctrl+S 后，输入并回车即保存默认。
-- 导航、确认和取消使用 Pi 注入的键位配置；Ctrl+S 是该选择器专用键。
+- Arrow keys move the cursor; typing filters the list. The current value is marked with `✓`.
+- **Enter**: apply to the current session and persist the choice in the session branch.
+- **Ctrl+S**: apply, and also save it as the default for the current model in new sessions.
+- **Esc**: cancel without committing a selection.
+- Saved defaults are labelled `Saved default`.
+- `Custom…` accepts integers plus `k` / `m` suffixes. Pressing Ctrl+S on that item saves the entered value as the default.
+- Navigation, confirm, and cancel use the keybindings Pi injects; Ctrl+S is specific to this selector.
 
-也可以直接应用到当前会话：
+You can also apply a value directly to the current session:
 
 ```text
 /service_tier default
@@ -59,55 +59,55 @@ pi install .
 /context_window auto
 ```
 
-不注册 `/tier` 或 `/ctx` 别名。保存默认请使用列表中的 Ctrl+S，不增加额外长命令。
+There are no `/tier` or `/ctx` aliases. To save a default, use Ctrl+S in the list rather than an extra long form command.
 
-无参数列表仅支持 TUI。RPC 可使用带参数的命令；print / JSON 模式也可应用参数，但 Pi 在这些模式中不会展示 UI 通知。模型请求、压缩或其他操作进行中，设置命令会拒绝修改。
+The no-argument list is TUI-only. RPC can use the commands with arguments; print / JSON modes can apply arguments too, but Pi does not show UI notifications in those modes. The commands refuse changes while a model request, compaction, or another operation is in progress.
 
-## 上下文长度的含义
+## What the context window means
 
-`512k = 512,000`，`1m = 1,000,000`，采用十进制单位。
+`512k = 512,000` and `1m = 1,000,000`, using decimal units.
 
-`Model default` 动态读取当前模型注册表的 `contextWindow`，包含原有模型配置，但扣除本插件施加的覆盖。选择它等价于 `/context_window auto`：
+`Model default` dynamically reads `contextWindow` from the current model registry. It includes the original model configuration but excludes any override applied by this extension. Choosing it is equivalent to `/context_window auto`:
 
-- 撤销插件覆盖，跟随模型配置；
-- 保存时写入 `null`，**不是当时的长度快照**；
-- 切换模型、重载、打开命令或进入请求边界时重新同步；
-- 如果外部代码只刷新注册表而不发送事件，会在下一个上述边界同步，不轮询模型注册表。
+- removes the extension's override and follows the model configuration;
+- saving writes `null`, **not a snapshot of the length at that moment**;
+- re-syncs on model switch, reload, opening the command, or entering a request boundary;
+- if external code refreshes only the registry without emitting events, the sync happens at the next such boundary — the model registry is not polled.
 
-修改作用于活动模型元数据，Pi 的上下文占用显示和自动压缩判断会使用新值。不会改变 `maxTokens`、thinking level 或模型选择，不会将上下文长度字段塞进 HTTP 请求。
+The change applies to the active model's metadata, so Pi's context usage display and automatic compaction decisions use the new value. It does not change `maxTokens`, the thinking level, or model selection, and it never puts a context-length field into HTTP requests.
 
-显式数值必须是正安全整数，并大于当前模型生效的压缩预留量。校验顺序与 Pi 一致：`compaction.modelOverrides["provider/modelId"].reserveTokens` → 全局 `compaction.reserveTokens` → `16,384`。即使暂时关闭自动压缩，也保留这一校验。恢复既有设置时若发现数值已经不合法，会报错并暂不应用该覆盖。
+Explicit values must be positive safe integers and greater than the effective compaction reserve for the current model. Validation follows Pi's own order: `compaction.modelOverrides["provider/modelId"].reserveTokens` → global `compaction.reserveTokens` → `16,384`. The check is kept even when automatic compaction is currently disabled. If a stored value is no longer valid while restoring, an error is reported and that override is not applied.
 
-**这只是本地上下文预算，不会让服务端获得更大的上下文能力。** 应根据实际后端上限设置。较小的长度也不会立即删除历史；下一次正常压缩检查决定是否压缩。
+**This is only a local context budget; it does not give the server a larger context capability.** Set it according to the real backend limit. A smaller value also does not delete history immediately; the next normal compaction check decides whether to compact.
 
-虚拟路由模型的限制取决于最终物理模型，因此不能直接修改 `pi-virtual` 的上下文；请先切到需要配置的物理模型。图像生成和分类模型不属于聊天模型范围。
+Limits for virtual routed models depend on the final physical model, so you cannot change the context of `pi-virtual` directly; switch to the physical model you want to configure first. Image generation and classification models are not chat models and are out of scope.
 
-## 服务档位的边界
+## Service tier boundaries
 
-仅支持 provider 严格等于 `openai`，并使用 `openai-responses` 或 `openai-completions` API 的模型。不会向 Anthropic、Google、`openai-codex` 或其他自定义 provider 注入该字段。
+Only models whose provider is exactly `openai`, using the `openai-responses` or `openai-completions` API, are supported. The field is not injected into Anthropic, Google, `openai-codex`, or any other custom provider.
 
-通过公开的 `before_provider_request` 钩子设置请求体 `service_tier`：
+The request body `service_tier` is set through the public `before_provider_request` hook:
 
-- 未选择其他值时，发送 `default`；
-- `fast`、`ultrafast` 原样发送，不映射成 `priority` 等其他值；
-- 其他请求字段保持不变；
-- 后端拒绝档位时保留原始错误，不悄悄降档。
+- sends `default` when no other value is selected;
+- sends `fast` and `ultrafast` verbatim, without mapping them to `priority` or any other value;
+- leaves all other request fields unchanged;
+- keeps the original error if the backend rejects the tier, with no silent downgrade.
 
-**档位是否可用、价格和限额由后端决定。** 本插件不承诺官方 OpenAI 或任意兼容接口接受 `ultrafast`，也不另行修正 Pi 的费用统计。
+**Whether a tier is available, its pricing, and its limits are decided by the backend.** This extension does not promise that official OpenAI or any compatible endpoint accepts `ultrafast`, and it does not adjust Pi's cost accounting.
 
-Pi 1.7.0 的该钩子只有 payload，没有物理模型参数。插件会校验当前 provider/API 及 payload 中的模型 ID，不支持给虚拟路由或其他扩展重定向的不同模型请求强行套用档位。覆盖的是正常会话请求；Pi 内建压缩摘要、分支摘要和其他扩展直接发起的独立请求不保证经过该钩子。
+In Pi 1.7.0 that hook receives only the payload, with no physical model argument. The extension verifies the current provider/API and the model ID inside the payload, so it does not force a tier onto virtual routing or onto a different model request redirected by another extension. It covers normal session requests; Pi's built-in compaction summaries, branch summaries, and standalone requests issued directly by other extensions are not guaranteed to pass through this hook.
 
-## 保存位置与恢复
+## Storage and recovery
 
-模型默认值保存在：
+Model defaults are stored in:
 
 ```text
 ~/.pi/agent/pi-model-setting.json
 ```
 
-使用 `--agent-dir` 或 `PI_CODING_AGENT_DIR` 时，跟随相应目录。
+When `--agent-dir` or `PI_CODING_AGENT_DIR` is used, the file follows the corresponding directory.
 
-示例：
+Example:
 
 ```json
 {
@@ -124,19 +124,19 @@ Pi 1.7.0 的该钩子只有 payload，没有物理模型参数。插件会校验
 }
 ```
 
-优先级按字段计算：
+Precedence is resolved per field:
 
-1. 当前会话分支中明确选择的值；
-2. 该模型保存的默认值；
-3. 上下文使用模型原始配置，服务档位使用 `default`。
+1. a value explicitly selected in the current session branch;
+2. the saved default for that model;
+3. the context window falls back to the model's original configuration, and the service tier falls back to `default`.
 
-会话值使用 `pi.appendEntry("pi-model-setting", ...)` 保存，不进入模型上下文。恢复会话、重载、派生会话和树导航根据当前分支重建设置，不读取已放弃分支的选择。无持久化的 `--no-session` 会话只在进程内保留会话值。
+Session values are stored with `pi.appendEntry("pi-model-setting", ...)` and never enter the model context. Restoring a session, reloading, deriving sessions, and tree navigation rebuild the settings from the current branch and ignore selections from abandoned branches. A `--no-session` session keeps session values in process memory only.
 
-模型切换、扩展关闭或重载时撤销原对象上的上下文覆盖。其他扩展已改写该字段时，不强行恢复过时值。普通 CLI 每个会话使用独立运行时；SDK 宿主不要在多个并发会话间共享同一个可变 Model 对象。
+The context override on the original object is reverted when the model switches, the extension shuts down, or the extension reloads. If another extension has already rewritten that field, a stale value is not forced back. Ordinary CLI runs use a separate runtime per session; SDK hosts should not share one mutable Model object across concurrent sessions.
 
-保存采用文件锁、持锁重读合并、临时文件与原子替换。配置损坏、版本未知或锁被占用时会报错，不覆盖原文件，不应用此次选择。并发保存遇到锁占用可稍后重试；若进程在持锁时被强制终止，确认没有其他 Pi 正在保存后，才清理同目录的 `pi-model-setting.json.lock`。
+Saving uses a file lock, a re-read-and-merge while holding the lock, then a temporary file and an atomic replace. A corrupt configuration, unknown version, or held lock produces an error: the original file is left untouched and the selection is not applied. A concurrent save that hits the lock may retry later; if a process was killed while holding the lock, clean up `pi-model-setting.json.lock` in the same directory only after confirming that no other Pi is saving.
 
-## 开发与验证
+## Development and verification
 
 ```bash
 npm install
@@ -145,12 +145,12 @@ npm test
 npm pack --dry-run
 ```
 
-测试包括：
+The tests cover:
 
-- 数值解析、配置校验、分支恢复、原子保存及锁竞争；
-- 按模型隔离、动态原始值、撤销及注册表对象刷新；
-- 选择器搜索、取消、Enter / Ctrl+S、自定义输入、重映射键位、窄屏；
-- 使用真实 Pi 1.7.0 SDK 验证占用显示、自动压缩阈值、重载、树导航、新会话默认值和卸载；
-- 使用本机 HTTP 假服务验证 Responses / Chat Completions 的实际请求体，不访问真实模型服务。
+- number parsing, configuration validation, branch restoration, atomic saves, and lock contention;
+- per-model isolation, dynamic original values, reversion, and registry object refresh;
+- selector search, cancel, Enter / Ctrl+S, custom input, remapped keybindings, and narrow screens;
+- the real Pi 1.7.0 SDK, verifying usage display, the automatic compaction threshold, reload, tree navigation, new-session defaults, and uninstall;
+- a local HTTP fake server verifying the actual Responses / Chat Completions request bodies, without contacting a real model service.
 
-运行时使用源码入口，发布清单只包含 `index.ts`、`src/`、README 和包元数据，不包含 `resource/` 参考源码、会话数据或测试依赖。
+The runtime uses the source entry point. The published manifest contains only `index.ts`, `src/`, the README, and package metadata — no `resource/` reference source, session data, or test dependencies.

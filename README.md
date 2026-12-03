@@ -7,23 +7,73 @@ A standalone extension for **Pi 1.7.0**. It does not modify Pi's source code, `m
 - All command descriptions, selectors, results, and error messages are in English.
 - Settings are stored per `provider/modelId` and never shared between models.
 
-## Usage
+## Installation
 
-Load the extension temporarily from this project directory, without touching the installed extension list:
+Requires Pi 1.7.0. The package ships the TypeScript source that Pi loads directly, so there is no build step and no `dist/` directory to wait for.
+
+### From Git
 
 ```bash
-pi -e ./index.ts
+pi install git:github.com/DavidEasden/pi-model-setting
 ```
 
-For long-term use, run this in the project directory:
+That tracks the repository's default branch. Pin an explicit ref when you want a fixed version; Pi reconciles the checkout to that ref and does not move it on update:
+
+```bash
+pi install git:github.com/DavidEasden/pi-model-setting@main
+pi install git:github.com/DavidEasden/pi-model-setting@<tag-or-commit>
+```
+
+An HTTPS repository URL is treated as a Git source as well:
+
+```bash
+pi install https://github.com/DavidEasden/pi-model-setting
+```
+
+Git packages are cloned under `~/.pi/agent/git/<host>/<owner>/<repo>`, and Pi installs their declared dependencies on installation. This package only declares `@earendil-works/*` as peer dependencies, which Pi supplies itself, so nothing needs to be installed by hand.
+
+### From npm
+
+Available once the package has been published to the npm registry:
+
+```bash
+pi install npm:pi-model-setting
+pi install npm:pi-model-setting@0.1.0
+```
+
+An exact version is pinned and not checked for updates.
+
+### From a local checkout
 
 ```bash
 pi install .
 ```
 
-Then restart Pi, or run `/reload` in an existing session. Local packages load directly from the current directory; do not add both `index.ts` and the whole package at the same time.
+A local package is loaded from the resolved path without being copied; run the command from the project directory, or pass an absolute path instead. The declaration is stored as a path relative to the settings file that contains it, so prefer a Git or npm source for an install that should survive moving the checkout.
 
-The extension has no extra runtime dependencies and needs no build step. Pi provides the required `@earendil-works/*` modules. Development and testing require Node.js 22.19 or newer.
+### Try it without changing your settings
+
+```bash
+pi -e git:github.com/DavidEasden/pi-model-setting
+pi -e ./index.ts
+```
+
+`-e` leaves the installed package list untouched and caches Git sources under `~/.pi/agent/tmp/extensions/`, re-checking them on every start and `/reload`.
+
+### Manage the installation
+
+```bash
+pi list                                          # show installed packages
+pi update --extensions                           # reinstall packages and reconcile their refs
+pi update git:github.com/DavidEasden/pi-model-setting   # update this package only
+pi remove git:github.com/DavidEasden/pi-model-setting
+```
+
+Add `--local` (`-l`) to write the declaration to `.pi/settings.json` instead of personal settings; project packages load only after project trust is granted.
+
+After installing, restart Pi or run `/reload` in an existing session. Do not add both `index.ts` and the whole package at the same time, since the first loads one extension file and the second loads the package.
+
+Development and testing require Node.js 22.19 or newer.
 
 ## Commands and interaction
 
@@ -145,6 +195,8 @@ npm test
 npm pack --dry-run
 ```
 
+To publish a new version, bump `version` in `package.json`, then run `npm login` once and `npm publish`. The published tarball contains `index.ts`, `src/`, the README, the LICENSE, and package metadata only.
+
 The tests cover:
 
 - number parsing, configuration validation, branch restoration, atomic saves, and lock contention;
@@ -153,4 +205,4 @@ The tests cover:
 - the real Pi 1.7.0 SDK, verifying usage display, the automatic compaction threshold, reload, tree navigation, new-session defaults, and uninstall;
 - a local HTTP fake server verifying the actual Responses / Chat Completions request bodies, without contacting a real model service.
 
-The runtime uses the source entry point. The published manifest contains only `index.ts`, `src/`, the README, and package metadata — no `resource/` reference source, session data, or test dependencies.
+The runtime uses the source entry point. The published manifest contains only `index.ts`, `src/`, the README, the LICENSE, and package metadata — no `resource/` reference source, session data, or test dependencies.

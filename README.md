@@ -37,7 +37,7 @@ Git packages are cloned under `~/.pi/agent/git/<host>/<owner>/<repo>`, and Pi in
 
 ```bash
 pi install npm:pi-model-setting
-pi install npm:pi-model-setting@0.1.0
+pi install npm:pi-model-setting@0.1.1
 ```
 
 An exact version is pinned and not checked for updates; the bare name follows the `latest` tag.

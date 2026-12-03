@@ -1,7 +1,7 @@
 {
   "name": "pi-model-setting",
-  "version": "0.1.0",
-  "description": "为 Pi 提供按模型保存的服务档位和上下文长度设置",
+  "version": "0.1.1",
+  "description": "Per-model service tier and context window settings for Pi",
   "type": "module",
   "license": "MIT",
   "repository": {

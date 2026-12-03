@@ -21,7 +21,8 @@ That tracks the repository's default branch. Pin an explicit ref when you want a
 
 ```bash
 pi install git:github.com/DavidEasden/pi-model-setting@main
-pi install git:github.com/DavidEasden/pi-model-setting@<tag-or-commit>
+pi install git:github.com/DavidEasden/pi-model-setting@v0.1.0
+pi install git:github.com/DavidEasden/pi-model-setting@<commit>
 ```
 
 An HTTPS repository URL is treated as a Git source as well:
@@ -34,14 +35,12 @@ Git packages are cloned under `~/.pi/agent/git/<host>/<owner>/<repo>`, and Pi in
 
 ### From npm
 
-Available once the package has been published to the npm registry:
-
 ```bash
 pi install npm:pi-model-setting
 pi install npm:pi-model-setting@0.1.0
 ```
 
-An exact version is pinned and not checked for updates.
+An exact version is pinned and not checked for updates; the bare name follows the `latest` tag.
 
 ### From a local checkout
 
@@ -195,7 +194,7 @@ npm test
 npm pack --dry-run
 ```
 
-To publish a new version, bump `version` in `package.json`, then run `npm login` once and `npm publish`. The published tarball contains `index.ts`, `src/`, the README, the LICENSE, and package metadata only.
+To publish a new version, bump `version` in `package.json`, then run `npm publish`. npm may route the upload into staged publishing; a maintainer then approves it with 2FA, either from the **Staged Packages** tab on npmjs.com or with `npm stage approve <stage-id>` on npm CLI 11.15 or newer. Approval is what makes the version public.
 
 The tests cover:
 
